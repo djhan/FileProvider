@@ -502,6 +502,8 @@ open class HTTPFileProvider: NSObject,
                            pageHandler: @escaping (_ data: Data?, _ progress: Progress) -> (files: [FileObject], error: Error?, newToken: String?),
                            completionHandler: @escaping (_ contents: [FileObject], _ error: Error?) -> Void) {
         guard !progress.isCancelled, let request = requestHandler(startToken) else {
+            // 호출자가 완료를 계속 기다리지 않도록, 취소 에러로 완료 처리한다
+            completionHandler(previousResult, URLError(.cancelled, url: self.url(of: path)))
             return
         }
         
